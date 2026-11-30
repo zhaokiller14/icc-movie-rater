@@ -1,6 +1,6 @@
 # ICC Movie Rater
 
-Real-time collaborative movie rating application for **Insat Célèbre le Cinéma (ICC) 7th Edition** short film festival. Attendees authenticate with codes and rate films live during screenings, with instant aggregated results for administrators.
+Real-time collaborative movie rating application for **Insat Célèbre le Cinéma (ICC) 8th Edition** short film festival. Attendees authenticate with codes and rate films live during screenings, with instant aggregated results for administrators.
 
 ## 🎬 Features
 
@@ -158,4 +158,4 @@ Debugging: Use `npm run start:debug` for backend; Chrome DevTools for frontend.
 
 ---
 
-**Version**: 1.0.0 | **Event**: ICC 7th Edition | **Updated**: May 2026
+**Version**: 1.0.0 | **Event**: ICC 8th Edition | **Updated**: December 2026

@@ -38,7 +38,7 @@ export class AdminComponent implements OnInit, OnDestroy {
 
   // Template helpers as computed signals
   statusColor = computed(() => 
-    this.currentView() === 'rating' ? 'bg-primary' : 'bg-muted'
+    this.currentView() === 'rating' ? 'bg-azure animate-pulse' : 'bg-muted-foreground'
   );
 
   statusText = computed(() => 
@@ -53,7 +53,16 @@ ngOnInit(): void {
     this.socketService.connect();
     this.loadMovies();
     this.loadCurrentMovie();
+    this.loadSessionState();
     this.setupSocketListeners();
+  }
+
+  // Restore the real session state after an admin page refresh
+  private loadSessionState(): void {
+    this.apiService.isRatingSessionActive().pipe(
+      tap(({ isActive }) => this.currentView.set(isActive ? 'rating' : 'idle')),
+      catchError(() => of(null))
+    ).subscribe();
   }
 
   ngOnDestroy(): void {
@@ -311,9 +320,7 @@ ngOnInit(): void {
 
   getAverageColor(average: number | null | undefined): string {
     if (average === null || average === undefined) return 'text-muted-foreground';
-    if (average >= 4) return 'text-green-500';
-    if (average >= 3) return 'text-yellow-500';
-    return 'text-red-500';
+    return 'text-gold';
   }
 
   formatRatingCount(count: number | undefined): string {

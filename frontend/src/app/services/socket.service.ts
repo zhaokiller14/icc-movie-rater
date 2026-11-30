@@ -53,6 +53,13 @@ export class SocketService {
     }
   }
  
+  // Fires on first connect AND on every reconnect (e.g. phone wakes from sleep)
+  onConnect(callback: () => void): void {
+    if (this.socket) {
+      this.socket.on('connect', callback);
+    }
+  }
+
   getSocket(): Socket | null {
     return this.socket;
   }

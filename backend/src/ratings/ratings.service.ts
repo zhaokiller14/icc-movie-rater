@@ -22,6 +22,9 @@ export class RatingsService {
     if (!movie) {
       throw new BadRequestException('Movie not found');
     }
+    if (!movie.isRatingOpen) {
+      throw new BadRequestException('Rating is closed for this movie');
+    }
 
     const existingRating = await this.ratingRepo.findOne({
       where: {
@@ -37,8 +40,17 @@ export class RatingsService {
       const rating = this.ratingRepo.create({
         ...createRatingDto,
         movie,
-    });
-      const savedRating = await this.ratingRepo.save(rating);
+      });
+      let savedRating: Rating;
+      try {
+        savedRating = await this.ratingRepo.save(rating);
+      } catch (err) {
+        // Concurrent duplicate (e.g. double tap) caught by the unique constraint
+        if (err?.code === '23505') {
+          throw new BadRequestException('You have already rated this movie');
+        }
+        throw err;
+      }
       // Broadcast the rating update event
       const average = await this.getAverage(movieId);
       this.eventsGateway.broadcastRatingUpdate(movieId, average);

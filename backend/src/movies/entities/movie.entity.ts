@@ -10,4 +10,8 @@ export class Movie {
 
   @Column({ default: false })
   isCurrent: boolean; // For current screening
+
+  // Persisted so a backend restart mid-session doesn't close rating
+  @Column({ default: false })
+  isRatingOpen: boolean;
 }

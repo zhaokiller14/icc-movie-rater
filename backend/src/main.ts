@@ -5,7 +5,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   
   // Get frontend URL - use exact Azure URL
-  const frontendUrl = 'https://icc-movie-rating.azurewebsites.net';
+  const frontendUrl = 'http://localhost:4200';
   
   // ENABLE CORS with exact URL
   app.enableCors({
@@ -27,7 +27,7 @@ async function bootstrap() {
   app.setGlobalPrefix('api');
    */
   // IMPORTANT: Use Azure's port (8080), not 3000
-  const port = process.env.PORT || 8080;
+  const port = process.env.PORT || 3000;
   await app.listen(port);
   console.log(`Backend running on port ${port} with CORS enabled for ${frontendUrl}`);
 }

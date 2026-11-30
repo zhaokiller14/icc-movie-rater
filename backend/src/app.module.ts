@@ -20,7 +20,8 @@ import * as cors from 'cors';
       url : process.env.DATABASE_URL,
       entities: [__dirname + '/**/*.entity{.ts,.js}'],
       synchronize: true,
-      logging: true,
+      // Logging every query slows things down under load; set DB_LOGGING=true to debug
+      logging: process.env.DB_LOGGING === 'true' ? true : ['error', 'warn'],
     }),
     MoviesModule,
     RatingsModule,

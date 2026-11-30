@@ -10,25 +10,28 @@ export class AdminService {
     private ratingsService: RatingsService,
     private eventsGateway: EventsGateway,
   ) {}
-  private isActive = false;
+
   async selectMovie(movieId: number): Promise<void> {
     await this.moviesService.setCurrent(movieId);
     this.eventsGateway.broadcastMovieSelected(movieId);
   }
-  async startRatingSession(movieId: number): Promise<void> {
-    this.isActive = true;
-    this.eventsGateway.broadcastStartRatingSession(movieId);
 
+  // Session state lives in the DB (Movie.isRatingOpen) so it survives restarts
+  async startRatingSession(movieId: number): Promise<void> {
+    await this.moviesService.openRating(movieId);
+    this.eventsGateway.broadcastStartRatingSession(movieId);
   }
+
   async setIdle(): Promise<void> {
-    this.isActive = false;
+    await this.moviesService.closeRating();
     this.eventsGateway.broadcastIdle();
   }
 
   async getAverages(): Promise<{ movieId: number; average: number }[]> {
     return this.ratingsService.getAllAverages();
   }
-  async isRatingSessionActive():Promise<boolean> {
-    return this.isActive;
+
+  async isRatingSessionActive(): Promise<boolean> {
+    return this.moviesService.isRatingOpenForCurrent();
   }
 }

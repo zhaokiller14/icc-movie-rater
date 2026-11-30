@@ -1,6 +1,7 @@
 <div class="min-h-screen bg-background p-8 relative overflow-hidden">
   <!-- Large circle accent -->
   <div class="absolute right-0 bottom-0 w-[600px] h-[600px] rounded-full bg-primary/20 blur-3xl"></div>
+  <div class="absolute -left-64 -top-64 w-[500px] h-[500px] rounded-full bg-azure/15 blur-3xl"></div>
 
   <div class="relative z-10 max-w-6xl mx-auto">
     <!-- Header -->
@@ -34,7 +35,7 @@
               </svg>
               <span>Average: {{ formatAverage(currentMovie()!.average) }}</span>
             </div>
-            <div class="flex items-center gap-1 text-muted-foreground">
+            <div class="flex items-center gap-1 text-azure-light">
               <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                 <circle cx="9" cy="7" r="4"/>
@@ -93,7 +94,7 @@
 
         <button
           (click)="$any(this).loadMovies()"
-          class="text-sm text-primary hover:underline flex items-center gap-1 disabled:opacity-50"
+          class="text-sm text-azure-light hover:underline flex items-center gap-1 disabled:opacity-50"
           [disabled]="isLoading()"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-refresh-cw" [class.animate-spin]="isLoading()">
@@ -143,7 +144,7 @@
                   </svg>
                   <span>{{ formatAverage(movie.average) }}</span>
                 </div>
-                <div class="flex items-center gap-1 text-muted-foreground">
+                <div class="flex items-center gap-1 text-azure-light">
                   <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users">
                     <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                     <circle cx="9" cy="7" r="4"/>
@@ -158,14 +159,14 @@
             </div>
             <span
               *ngIf="movie.id === currentMovie()?.id"
-              class="text-xs bg-primary text-primary-foreground px-2 py-1 rounded"
+              class="text-xs bg-gold text-gold-foreground font-semibold px-2 py-1 rounded"
             >
               Current
             </span>
           </div>
 
           <button
-            (click)="selectMovie(movie.id); setIdle()"
+            (click)="selectMovie(movie.id)"
             class="border border-input rounded-md px-4 py-2 text-sm hover:bg-muted transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             [disabled]="movie.id === currentMovie()?.id"
           >

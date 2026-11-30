@@ -1,13 +1,15 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, Not, Repository } from 'typeorm';
+import { DataSource, Repository } from 'typeorm';
 import { UserCode } from './entities/user-code.entity';
+import { Rating } from '../ratings/entities/rating.entity';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(UserCode)
     private userCodeRepo: Repository<UserCode>,
+    private dataSource: DataSource,
   ) {}
 
   async generateCodes(count: number): Promise<string[]> {
@@ -71,12 +73,14 @@ async getCodeRatedMovies(code: string): Promise<number[]> {
     throw new BadRequestException('Invalid code');
   }
 
-  // FORCE numbers!
-  const ratedMovies = userCode.ratedMovies || [];
-  return ratedMovies.map(id => {
-    const num = parseInt(id as unknown as string, 10);
-    return isNaN(num) ? 0 : num;
-  }).filter(id => id > 0);
+  // Source of truth is the ratings table (ratedMovies can drift under concurrency)
+  const rows = await this.dataSource
+    .getRepository(Rating)
+    .createQueryBuilder('rating')
+    .select('rating.movieId', 'movieId')
+    .where('rating.userCode = :code', { code })
+    .getRawMany();
+  return rows.map(r => parseInt(r.movieId, 10)).filter(id => id > 0);
 }
 
 

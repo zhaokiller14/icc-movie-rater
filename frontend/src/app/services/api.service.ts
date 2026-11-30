@@ -66,7 +66,7 @@ export class ApiService {
   }
 
   isRatingSessionActive() : Observable< {isActive : boolean}> {
-    return this.http.get<{ isActive:boolean}>(`${this.baseUrl}/admin/is-active/`);
+    return this.http.get<{ isActive:boolean}>(`${this.baseUrl}/admin/is-active`);
   }
 userHasRated(code: string, movieId: number): Observable<boolean> {
   return this.http
