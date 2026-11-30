@@ -1,3 +1,6 @@
+import { UseGuards } from '@nestjs/common';
+import { AdminGuard } from '../auth/admin.guard';
+import { Throttle } from '@nestjs/throttler';
 import { Controller, Post, Body, Param, UsePipes, ValidationPipe, Get } from '@nestjs/common';
 import { RatingsService } from './ratings.service';
 import { CreateRatingDto } from './dto/create-rating.dto';
@@ -11,12 +14,14 @@ export class RatingsController {
     private readonly usersService: UsersService,
     private readonly eventsGateway: EventsGateway,
   ) {}
+  @UseGuards(AdminGuard)
   @Post('clear')
   async clearRatings() {
     const result = await this.ratingsService.clearAllRatings();
     this.eventsGateway.broadcastRatingClear();
     return result;
   }
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
   @Post(':movieId')
   @UsePipes(new ValidationPipe({ transform: true }))
   async create(@Param('movieId') movieId: number, @Body() createRatingDto: CreateRatingDto) {

@@ -43,8 +43,10 @@ export class WelcomeComponent {
           error: () => this.router.navigate(['/rating'])
         });
       },
-      error: () => {
-        this.errorMessage = 'Network error. Try again.';
+      error: (err) => {
+        this.errorMessage = err?.status === 429
+          ? 'Too many attempts. Please wait a minute and try again.'
+          : 'Network error. Try again.';
         this.isChecking = false;
       }
     });

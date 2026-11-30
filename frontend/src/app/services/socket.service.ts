@@ -13,6 +13,9 @@ export class SocketService {
     if (!this.socket) {
       this.socket = io(this.baseUrl, {
         transports: ['websocket','polling'],
+        // Admin codes join the private room that receives live averages.
+        // A function so it's re-read on every reconnect.
+        auth: (cb) => cb({ accessCode: localStorage.getItem('userCode') ?? '' }),
       });
     }
   }

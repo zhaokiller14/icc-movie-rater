@@ -184,6 +184,8 @@ export class RatingComponent implements OnInit, OnDestroy {
         } else if (err.status === 400 && message.includes('closed')) {
           alert('Rating for this movie is closed.');
           this.requestSync();
+        } else if (err.status === 429) {
+          alert('Too many attempts. Please wait a moment and try again.');
         } else {
           alert('Submission failed. Try again.');
         }
