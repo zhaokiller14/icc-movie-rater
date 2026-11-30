@@ -6,7 +6,8 @@ on:
     branches: [ main ]
     paths:
       - 'frontend/**'
-      - '.github/workflows/**'
+      - '.github/workflows/frontend-deploy.yml'
+  workflow_dispatch:   # manual "Run workflow" button in the Actions tab
 
 jobs:
   build-and-deploy:
@@ -27,7 +28,7 @@ jobs:
       run: |
         cd frontend
         npm ci
-        npm run build --configuration=production
+        npm run build   # production config, uses environment.prod.ts
         
         echo "✓ Build completed"
         echo "Build output structure:"
@@ -82,7 +83,7 @@ jobs:
         echo "File size: $(ls -lh frontend-deploy.zip | awk '{print $5}')"
           
     - name: Deploy to Azure
-      uses: azure/webapps-deploy@v2
+      uses: azure/webapps-deploy@v3
       with:
         app-name: 'icc-movie-rating'
         publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE_FRONTEND }}

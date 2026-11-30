@@ -1,11 +1,8 @@
 import { WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server } from 'socket.io';
 
+// CORS for sockets is configured in main.ts (CorsIoAdapter) from FRONTEND_URL
 @WebSocketGateway({
-  cors: {
-    origin: 'https://icc-movie-rating.azurewebsites.net',
-    credentials: true
-  },
   transports: ['websocket', 'polling'],  // Important for Azure
   allowEIO3: true  // For Socket.io v2/v3 compatibility
 })

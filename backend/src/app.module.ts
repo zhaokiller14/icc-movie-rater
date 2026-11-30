@@ -1,4 +1,4 @@
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
@@ -8,7 +8,6 @@ import { RatingsModule } from './ratings/ratings.module';
 import { UsersModule } from './users/users.module';
 import { AdminModule } from './admin/admin.module';
 import { EventsGateway } from './events/events.gateway';
-import * as cors from 'cors';
 
 @Module({
   imports: [
@@ -31,10 +30,5 @@ import * as cors from 'cors';
   controllers: [AppController],
   providers: [AppService, EventsGateway],
 })
-export class AppModule implements NestModule {
-  configure(consumer: MiddlewareConsumer) {
-    consumer
-      .apply(cors())
-      .forRoutes('*');  // Apply to all routes
-  }
-}
+// CORS is configured once in main.ts, driven by FRONTEND_URL
+export class AppModule {}
