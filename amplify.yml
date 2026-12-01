@@ -1,0 +1,24 @@
+# AWS Amplify Hosting build settings for the Angular frontend (monorepo: app lives in /frontend).
+# Amplify picks this file up automatically when the app is connected with "monorepo" ticked
+# and the app root set to "frontend" (it sets AMPLIFY_MONOREPO_APP_ROOT=frontend).
+version: 1
+applications:
+  - appRoot: frontend
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - nvm install 20
+            - nvm use 20
+            - npm ci
+        build:
+          commands:
+            # production configuration → uses src/app/environment/environment.prod.ts
+            - npm run build
+      artifacts:
+        baseDirectory: dist/frontend/browser
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - node_modules/**/*

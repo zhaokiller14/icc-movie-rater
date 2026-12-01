@@ -15,7 +15,7 @@ Real-time collaborative movie rating application for **Insat Célèbre le Ciném
 
 - **Backend**: NestJS + PostgreSQL + TypeORM + Socket.io
 - **Frontend**: Angular 18 + Tailwind CSS + RxJS + Socket.io-client
-- **Deployment**: Microsoft Azure
+- **Deployment**: AWS (Amplify Hosting for the frontend, EC2 + nginx + pm2 for the backend), Supabase Postgres
 
 ## 📋 Prerequisites
 
@@ -145,6 +145,15 @@ npm test                 # Unit tests
 - Admin flag distinguishes admin users
 - Input validation with class-validator
 - Duplicate rating prevention
+
+## ☁️ Deployment (AWS)
+
+- **Frontend**: AWS Amplify Hosting, connected to this GitHub repo (monorepo, app root `frontend`). Build settings are in [`amplify.yml`](amplify.yml); every push to the connected branch redeploys. Add a rewrite rule in Amplify (Hosting → Rewrites and redirects) so Angular routes work: source `</^[^.]+$|\.(?!(css|gif|ico|jpg|js|png|txt|svg|woff|woff2|ttf|map|json|webp)$)([^.]+$)/>`, target `/index.html`, type `200 (Rewrite)`.
+- **Backend**: one EC2 instance (Ubuntu 24.04, eu-west-1 next to the Supabase DB) running nginx → pm2 → NestJS, with a Let's Encrypt certificate for the `api.` subdomain.
+  - First-time setup: `bash deploy/aws/setup-server.sh <api-domain> <frontend-url> <email> [branch]`
+  - Redeploy after pushing: `bash ~/icc-movie-rater/deploy/aws/deploy.sh`
+  - Logs: `pm2 logs icc-backend` · Config: `~/icc-movie-rater/backend/.env` (then `pm2 reload icc-backend`)
+- **Production URLs**: backend address in `frontend/src/app/environment/environment.prod.ts`; frontend address in `FRONTEND_URL` in the server's `backend/.env`.
 
 ## 📝 Development
 

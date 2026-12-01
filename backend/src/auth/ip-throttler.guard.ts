@@ -2,10 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { ThrottlerGuard } from '@nestjs/throttler';
 
 /**
- * Rate-limits per client IP. Behind Azure App Service the socket address is the
- * Azure front end, so the real client IP is read from X-Forwarded-For. Azure
- * appends the client IP as the LAST entry (earlier entries can be forged by the
- * client), and may include a port ("1.2.3.4:5678"), which is stripped.
+ * Rate-limits per client IP. In production nginx sits in front of the app, so the
+ * socket address is 127.0.0.1; the real client IP comes from X-Forwarded-For,
+ * which nginx overwrites with $remote_addr (deploy/aws/nginx-api.conf). The LAST
+ * entry is used because any earlier ones could be forged by the client if a proxy
+ * appends instead; a ":port" suffix is stripped.
  */
 @Injectable()
 export class IpThrottlerGuard extends ThrottlerGuard {

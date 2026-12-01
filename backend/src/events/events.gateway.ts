@@ -11,7 +11,7 @@ const ADMIN_ROOM = 'admins';
 
 // CORS for sockets is configured in main.ts (CorsIoAdapter) from FRONTEND_URL
 @WebSocketGateway({
-  transports: ['websocket', 'polling'],  // Important for Azure
+  transports: ['websocket', 'polling'],  // polling fallback for networks that block WebSockets
   allowEIO3: true  // For Socket.io v2/v3 compatibility
 })
 export class EventsGateway implements OnGatewayConnection {

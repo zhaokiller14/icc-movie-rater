@@ -24,7 +24,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   // Comma-separated list of allowed frontend origins.
-  // Local default: Angular dev server. On Azure: set FRONTEND_URL in App Service settings.
+  // Local default: Angular dev server. On the server: FRONTEND_URL in backend/.env.
   const origins = (process.env.FRONTEND_URL || 'http://localhost:4200')
     .split(',')
     .map((o) => o.trim().replace(/\/$/, ''))
@@ -40,7 +40,7 @@ async function bootstrap() {
   });
   app.useWebSocketAdapter(new CorsIoAdapter(app, origins));
 
-  // Azure injects PORT (8080); 3000 locally
+  // 3000 by default; nginx proxies to it in production
   const port = process.env.PORT || 3000;
   await app.listen(port);
   console.log(`Backend running on port ${port}, CORS allowed for: ${origins.join(', ')}`);

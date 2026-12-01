@@ -1,5 +1,0 @@
-{
-  "runtime": "node", 
-  "version": "20",
-  "startCommand": "npx serve -s dist/frontend -l 80"
-}
