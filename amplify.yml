@@ -16,7 +16,7 @@ applications:
             # production configuration → uses src/app/environment/environment.prod.ts
             - npm run build
       artifacts:
-        baseDirectory: dist/frontend/browser
+        baseDirectory: dist   # angular.json outputPath puts index.html directly in dist/
         files:
           - '**/*'
       cache:
