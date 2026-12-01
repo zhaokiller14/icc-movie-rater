@@ -4,7 +4,7 @@
 # Usage (as the default "ubuntu" user):
 #   bash setup-server.sh <api-domain> <frontend-url> <email> [branch]
 # Example:
-#   bash setup-server.sh api.example.com https://main.d1abc.amplifyapp.com you@example.com main
+#   bash setup-server.sh api.cineradio.tn https://icc-8th-edition.d1abc.amplifyapp.com you@example.com icc-8th-edition
 #
 # Before running: the api-domain DNS A record must already point at this server's
 # Elastic IP, and ports 80/443 must be open in the security group (certbot needs them).
