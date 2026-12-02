@@ -17,7 +17,7 @@ export class AuthGuard implements CanActivate {
     // If navigating to '/', redirect to /rating if userCode exists
     if (state.url === '/' || state.url === '') {
       if (code) {
-        this.router.navigate(['/rating'], { queryParams: { code } });
+        this.router.navigate(['/rating']);
         return false;
       }
       return true; // Allow access to welcome page if no code
@@ -34,7 +34,7 @@ export class AuthGuard implements CanActivate {
           if (response) {
             return true;
           } else {
-            this.router.navigate(['/rating'], { queryParams: { code } });
+            this.router.navigate(['/rating']);
             return false;
           }
         })

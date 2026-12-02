@@ -63,3 +63,6 @@ __pycache__/
 locust_load_test.py
 hex_codes_doc.py
 valid_codes.txt
+
+# Database exports (contain access codes)
+backups/

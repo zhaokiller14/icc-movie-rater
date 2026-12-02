@@ -56,7 +56,9 @@ export class RatingComponent implements OnInit, OnDestroy {
       return;
     }
     this.userCode.set(code);
-    history.pushState(null, '', '/rating');
+    // Extra history entry so the back button stays on the rating screen
+    // (works with hash URLs: duplicates the current #/rating address)
+    history.pushState(null, '', location.href);
 
     this.syncSub = this.sync$
       .pipe(switchMap(() => this.fetchState()))
