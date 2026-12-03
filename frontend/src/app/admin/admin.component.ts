@@ -1,5 +1,6 @@
 import { Component, OnInit, signal, computed, inject, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { ApiService, Movie, MovieWithAverage, AverageResponse } from '../services/api.service';
 import { SocketService } from '../services/socket.service';
 import { catchError, of, Subject, tap } from 'rxjs';
@@ -9,7 +10,7 @@ import { catchError, of, Subject, tap } from 'rxjs';
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.css'],
   standalone: true,
-  imports: [CommonModule]
+  imports: [CommonModule, RouterLink]
 })
 export class AdminComponent implements OnInit, OnDestroy {
   private apiService = inject(ApiService);

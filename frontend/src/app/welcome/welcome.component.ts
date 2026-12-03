@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApiService } from '../services/api.service';
+import { clearQrCodeFromUrl, readQrCode } from '../services/qr-login';
 import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-welcome',
@@ -9,7 +10,7 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule]
 })
-export class WelcomeComponent {
+export class WelcomeComponent implements OnInit {
   code: string = '';
   errorMessage: string = '';
   isChecking = false;
@@ -18,12 +19,25 @@ export class WelcomeComponent {
     localStorage.removeItem('userCode');
   }
 
+  // Scanned an entrance QR (…/?c=ABC123): log in straight away
+  ngOnInit(): void {
+    const qrCode = readQrCode();
+    if (qrCode) {
+      clearQrCodeFromUrl();
+      this.code = qrCode;
+      this.submit();
+    }
+  }
+
   handleSubmit(event: Event): void {
     event.preventDefault();
+    this.submit();
+  }
+
+  private submit(): void {
+    if (this.code.trim().length !== 6 || this.isChecking) return;
     this.errorMessage = '';
     this.isChecking = true;
-
-    if (this.code.trim().length !== 6) return;
 
     this.apiService.isValidUserCode(this.code).subscribe({
       next: (res) => {

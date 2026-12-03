@@ -21,7 +21,7 @@ export class RatingsController {
     this.eventsGateway.broadcastRatingClear();
     return result;
   }
-  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @Throttle({ default: { limit: 200, ttl: 60_000 } }) // shared carrier IPs: many voters per IP
   @Post(':movieId')
   @UsePipes(new ValidationPipe({ transform: true }))
   async create(@Param('movieId') movieId: number, @Body() createRatingDto: CreateRatingDto) {

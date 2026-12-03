@@ -25,9 +25,9 @@ import { IpThrottlerGuard } from './auth/ip-throttler.guard';
       // Logging every query slows things down under load; set DB_LOGGING=true to debug
       logging: process.env.DB_LOGGING === 'true' ? true : ['error', 'warn'],
     }),
-    // Default: 200 requests/min per client IP. Code-checking routes have
-    // stricter @Throttle limits to stop brute-forcing codes.
-    ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 200 }]),
+    // Default: 1000 requests/min per client IP, because many attendees can share one
+    // mobile-carrier IP. Code checks and votes have their own 200/min limits.
+    ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 1000 }]),
     EventsModule,
     MoviesModule,
     RatingsModule,

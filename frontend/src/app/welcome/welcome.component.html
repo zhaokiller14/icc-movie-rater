@@ -40,7 +40,7 @@
         class="w-full h-12 text-lg font-semibold bg-primary text-primary-foreground hover:bg-primary/90 rounded-md transition-colors"
         [disabled]="code.length !== 6"
       >
-        Enter Festival
+        {{ isChecking ? "Signing you in…" : "Enter Festival" }}
       </button>
     </form>
   </div>

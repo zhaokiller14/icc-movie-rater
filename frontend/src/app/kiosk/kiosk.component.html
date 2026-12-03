@@ -1,0 +1,66 @@
+<div class="min-h-screen bg-background relative overflow-hidden flex flex-col items-center justify-center px-6 py-10 select-none"
+     (click)="skip()">
+  <div class="absolute -right-64 -top-64 w-[600px] h-[600px] rounded-full bg-primary/20 blur-3xl"></div>
+  <div class="absolute -left-64 -bottom-64 w-[500px] h-[500px] rounded-full bg-azure/15 blur-3xl"></div>
+
+  <div class="relative z-10 flex flex-col items-center w-full max-w-xl">
+    <img src="/ICC_logo_light.png" alt="ICC logo" class="w-40 sm:w-48 mb-6 object-contain" />
+
+    <h1 class="text-3xl sm:text-5xl font-bold text-foreground text-center tracking-tight mb-2">
+      Scan to rate tonight's films
+    </h1>
+    <p class="text-base sm:text-xl text-muted-foreground text-center mb-8">
+      One scan per person · Open your camera and point it at the code
+    </p>
+
+    <!-- QR card -->
+    <div class="relative w-[min(80vw,60vh)] aspect-square rounded-3xl bg-white p-5 shadow-2xl border-4 transition-colors"
+         [ngClass]="state() === 'scanned' ? 'border-green-500' : 'border-gold'">
+      <img *ngIf="state() === 'waiting' || state() === 'scanned'"
+           [src]="qrDataUrl()" alt="QR code to log in"
+           class="w-full h-full object-contain transition-opacity"
+           [class.opacity-10]="state() === 'scanned'" />
+
+      <!-- Scanned overlay -->
+      <div *ngIf="state() === 'scanned'" class="absolute inset-0 flex flex-col items-center justify-center">
+        <svg class="w-32 h-32 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+        </svg>
+        <p class="text-2xl font-bold text-green-600 mt-2">You're in!</p>
+      </div>
+
+      <div *ngIf="state() === 'loading'" class="absolute inset-0 flex items-center justify-center">
+        <span class="animate-spin h-12 w-12 border-4 border-neutral-400 border-t-transparent rounded-full"></span>
+      </div>
+
+      <div *ngIf="state() === 'offline'" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+        <p class="text-2xl font-bold text-red-600">Connection lost</p>
+        <p class="text-neutral-600 mt-2">Retrying… Hand out printed codes meanwhile.</p>
+      </div>
+
+      <div *ngIf="state() === 'empty'" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+        <p class="text-2xl font-bold text-neutral-800">No codes left</p>
+        <p class="text-neutral-600 mt-2">Every code has been handed out.</p>
+      </div>
+    </div>
+
+    <!-- Status line -->
+    <div class="h-10 mt-6 flex items-center gap-2 text-lg sm:text-xl">
+      <ng-container *ngIf="state() === 'waiting'">
+        <span class="w-2.5 h-2.5 rounded-full bg-azure animate-pulse"></span>
+        <span class="text-azure-light">Waiting for scan…</span>
+      </ng-container>
+      <span *ngIf="state() === 'scanned'" class="text-green-500 font-semibold">Next guest, please</span>
+    </div>
+  </div>
+
+  <!-- Staff footer -->
+  <div class="relative z-10 mt-6 w-full max-w-xl flex items-center justify-between text-sm text-muted-foreground">
+    <span *ngIf="stats() as s">
+      <span class="text-gold font-semibold">{{ s.claimed }}</span> guests in ·
+      {{ s.remaining }} codes left
+    </span>
+    <span class="hidden sm:inline">Tap / Space = skip</span>
+    <a routerLink="/admin" (click)="$event.stopPropagation()" class="text-azure-light hover:underline">Admin</a>
+  </div>
+</div>
