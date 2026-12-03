@@ -57,7 +57,7 @@
   <!-- Staff footer -->
   <div class="relative z-10 mt-6 w-full max-w-xl flex items-center justify-between text-sm text-muted-foreground">
     <span *ngIf="stats() as s">
-      <span class="text-gold font-semibold">{{ s.claimed }}</span> guests in ·
+      <span class="text-gold font-semibold">{{ s.claimed }}</span> {{ s.claimed === 1 ? 'guest' : 'guests' }} in ·
       {{ s.remaining }} codes left
     </span>
     <span class="hidden sm:inline">Tap / Space = skip</span>
