@@ -35,7 +35,7 @@ export class KioskComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.nextCode();
     this.loadStats();
-    this.pollTimer = setInterval(() => this.checkClaimed(), 1500);
+    this.pollTimer = setInterval(() => this.checkClaimed(), 1000);
     this.statsTimer = setInterval(() => this.loadStats(), 5000);
     this.keepScreenOn();
   }
@@ -93,7 +93,7 @@ export class KioskComponent implements OnInit, OnDestroy {
       next: ({ claimed }) => {
         if (claimed && this.code === shown && this.state() === 'waiting') {
           this.state.set('scanned');
-          this.advanceTimer = setTimeout(() => this.nextCode(), 1200);
+          this.advanceTimer = setTimeout(() => this.nextCode(), 500);
         }
       },
       error: () => undefined, // transient; next poll retries

@@ -117,16 +117,15 @@ export class RatingComponent implements OnInit, OnDestroy {
     this.posterUrl.set('/posters/' + movie.id + '.jpg');
     this.loadRatingCount(movie.id);
 
-    if (hasRated) {
-      this.hasAlreadyRated.set(true);
-      this.hasSubmitted.set(true);
-      this.currentView.set('submitted');
-    } else if (isActive) {
-      this.hasAlreadyRated.set(false);
-      this.hasSubmitted.set(false);
-      this.currentView.set('rating');
-    } else {
+    this.hasAlreadyRated.set(hasRated);
+    this.hasSubmitted.set(hasRated);
+
+    // Rating closed (admin pressed idle/screening) wins over "submitted",
+    // so everyone moves to the screening screen together
+    if (!isActive) {
       this.currentView.set('idle');
+    } else {
+      this.currentView.set(hasRated ? 'submitted' : 'rating');
     }
   }
 
