@@ -72,6 +72,7 @@ sudo ln -sf /etc/nginx/sites-available/icc-api /etc/nginx/sites-enabled/icc-api
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
 sudo systemctl reload nginx
+bash "$APP_DIR/deploy/aws/tune-connections.sh"
 
 echo "==> HTTPS certificate (Let's Encrypt)"
 sudo certbot --nginx -d "$API_DOMAIN" -m "$EMAIL" --agree-tos --no-eff-email --redirect -n

@@ -273,6 +273,7 @@ async def run(args) -> int:
         if len(codes) < args.users:
             print(f"Only {len(codes)} attendee codes exist; using all of them.")
         codes = random.sample(codes, min(args.users, len(codes)))
+        codes_file = write_codes(codes)  # saved first, so cleanup works even after a crash
 
         original = await admin.get("/movies/current")
         original_id = original.get("id") if isinstance(original, dict) else None
@@ -283,6 +284,7 @@ async def run(args) -> int:
             body = await admin.post("/movies", json={"title": f"LOADTEST {stamp} #{i + 1}"})
             films.append(body["id"])
         log(f"Created test films {films}; previously current film: {original_id}")
+        print(f"CLEANUP_FILMS={','.join(map(str, films))}", flush=True)
         await admin.post("/admin/idle", event="idle")
 
         # ---- Attendees arrive ------------------------------------------------
