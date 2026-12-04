@@ -153,12 +153,23 @@ class Attendee:
             errors[f"socket connect: {type(exc).__name__}"] += 1
 
     def _make_handler(self, event: str):
-        async def handler(*_):
+        async def handler(data=None):
             sent_at = Admin.last_action_at.get(event)
-            await self.sync(event)
+            if isinstance(data, dict) and "isActive" in data:
+                # The server pushed the new state: apply it like the app, no API calls
+                self.apply_pushed(data)
+            else:
+                await self.sync(event)  # older backend: ask the API
             if sent_at is not None:
                 catch_up[event].append(time.perf_counter() - sent_at)
         return handler
+
+    def apply_pushed(self, state: dict) -> None:
+        movie_id = (state.get("movie") or {}).get("id")
+        if (state.get("isActive") and movie_id and movie_id not in self.voted
+                and random.random() < self.vote_prob
+                and (self.vote_task is None or self.vote_task.done())):
+            self.vote_task = asyncio.create_task(self.vote_later(movie_id))
 
     async def sync(self, reason: str) -> None:
         # Same calls as RatingComponent.fetchState(); one sync at a time per phone

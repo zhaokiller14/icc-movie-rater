@@ -2,6 +2,13 @@ import { Injectable } from '@angular/core';
 import { io, Socket } from 'socket.io-client';
 import { environment } from '../environment/environment';
 
+/** State the server pushes with admin events (backend SessionSnapshot). */
+export interface SessionSnapshot {
+  movie: { id: number; title: string } | null;
+  isActive: boolean;
+  ratingCount?: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -31,6 +38,19 @@ export class SocketService {
     if (this.socket) {
       this.socket.on('movieSelected', (data: { movieId: number }) => {
         callback(data.movieId);
+      });
+    }
+  }
+
+  /**
+   * Admin actions (movieSelected, startRatingSession, idle) with the state the
+   * server sent along. `state` is null if the server sent none (older backend).
+   */
+  onSessionEvent(callback: (state: SessionSnapshot | null) => void): void {
+    if (!this.socket) return;
+    for (const event of ['movieSelected', 'startRatingSession', 'idle']) {
+      this.socket.on(event, (data?: Partial<SessionSnapshot>) => {
+        callback(data && 'isActive' in data ? (data as SessionSnapshot) : null);
       });
     }
   }

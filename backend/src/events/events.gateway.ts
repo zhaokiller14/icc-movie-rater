@@ -10,6 +10,13 @@ import { isAdminCode } from '../auth/access-code';
 const ADMIN_ROOM = 'admins';
 
 // CORS for sockets is configured in main.ts (CorsIoAdapter) from FRONTEND_URL
+/** State sent with admin events: the film on screen and whether rating is open. */
+export interface SessionSnapshot {
+  movie: { id: number; title: string } | null;
+  isActive: boolean;
+  ratingCount?: number;
+}
+
 @WebSocketGateway({
   transports: ['websocket', 'polling'],  // polling fallback for networks that block WebSockets
   allowEIO3: true  // For Socket.io v2/v3 compatibility
@@ -32,16 +39,18 @@ export class EventsGateway implements OnGatewayConnection {
     }
   }
 
-  broadcastMovieSelected(movieId: number) {
-    this.server.emit('movieSelected', { movieId });
+  // Each admin action carries the new state, so phones can switch screens
+  // without all asking the API at the same second (see SessionSnapshot)
+  broadcastMovieSelected(movieId: number, state: SessionSnapshot) {
+    this.server.emit('movieSelected', { movieId, ...state });
   }
 
-  broadcastStartRatingSession(movieId: number) {
-    this.server.emit('startRatingSession', { movieId });
+  broadcastStartRatingSession(movieId: number, state: SessionSnapshot) {
+    this.server.emit('startRatingSession', { movieId, ...state });
   }
 
-  broadcastIdle() {
-    this.server.emit('idle');
+  broadcastIdle(state: SessionSnapshot) {
+    this.server.emit('idle', state);
   }
 
   // Averages are results: admins only, so attendees can't see them live

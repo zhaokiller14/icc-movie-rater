@@ -6,12 +6,13 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, Subscription, forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';
 import { ApiService, Movie, RatingData } from '../services/api.service';
-import { SocketService } from '../services/socket.service';
+import { SessionSnapshot, SocketService } from '../services/socket.service';
 
 interface SyncState {
   isActive: boolean;
   movie: Movie | null;
   hasRated: boolean;
+  ratingCount?: number;
 }
 
 @Component({
@@ -39,9 +40,12 @@ export class RatingComponent implements OnInit, OnDestroy {
   private socketService = inject(SocketService);
   private apiService = inject(ApiService);
 
-  // Every trigger (init, socket event, reconnect, tab refocus) asks the server
-  // for the full state. switchMap drops stale responses so the latest wins.
-  private sync$ = new Subject<void>();
+  // Two ways to learn the state, through one stream so the newest always wins:
+  // - null: ask the API (page load, reconnect, tab refocus)
+  // - a SyncState pushed by the server with an admin action, applied directly so
+  //   1000 phones don't all call the API at the same second
+  // switchMap drops an API answer that arrives after a newer push.
+  private sync$ = new Subject<SyncState | null>();
   private syncSub?: Subscription;
   private onVisibility = () => {
     if (document.visibilityState === 'visible') this.requestSync();
@@ -61,7 +65,7 @@ export class RatingComponent implements OnInit, OnDestroy {
     history.pushState(null, '', location.href);
 
     this.syncSub = this.sync$
-      .pipe(switchMap(() => this.fetchState()))
+      .pipe(switchMap(pushed => (pushed ? of(pushed) : this.fetchState())))
       .subscribe(state => this.applyState(state));
 
     this.socketService.connect();
@@ -78,7 +82,19 @@ export class RatingComponent implements OnInit, OnDestroy {
   }
 
   private requestSync(): void {
-    this.sync$.next();
+    this.sync$.next(null);
+  }
+
+  private applyPushed(state: SessionSnapshot | null): void {
+    if (!state) {
+      this.requestSync(); // server sent no state: ask for it
+      return;
+    }
+    const movie = state.movie;
+    // A new film can't have been rated yet; for the same film, keep what we know
+    // (the server answers "already rated" on a second vote anyway)
+    const hasRated = !!movie && movie.id === this.currentMovie()?.id && this.hasSubmitted();
+    this.sync$.next({ isActive: state.isActive, movie, hasRated, ratingCount: state.ratingCount });
   }
 
   private fetchState() {
@@ -105,7 +121,7 @@ export class RatingComponent implements OnInit, OnDestroy {
     );
   }
 
-  private applyState({ isActive, movie, hasRated }: SyncState): void {
+  private applyState({ isActive, movie, hasRated, ratingCount }: SyncState): void {
     if (movie?.id !== this.currentMovie()?.id) {
       this.resetRatingState();
     }
@@ -126,7 +142,8 @@ export class RatingComponent implements OnInit, OnDestroy {
     if (!isActive) {
       this.currentView.set('idle');
     } else {
-      this.loadRatingCount(movie.id);
+      if (ratingCount !== undefined) this.ratingCount.set(ratingCount);
+      else this.loadRatingCount(movie.id);
       this.currentView.set(hasRated ? 'submitted' : 'rating');
     }
   }
@@ -134,9 +151,7 @@ export class RatingComponent implements OnInit, OnDestroy {
   private setupSocketListeners(): void {
     // Any admin state change → resync from the server
     this.socketService.onConnect(() => this.requestSync());
-    this.socketService.onMovieSelected(() => this.requestSync());
-    this.socketService.onStartRatingSession(() => this.requestSync());
-    this.socketService.onIdle(() => this.requestSync());
+    this.socketService.onSessionEvent(state => this.applyPushed(state));
 
     // Real-time rating count update
     this.socketService.onRatingCountUpdate((movieId: number, count: number) => {
