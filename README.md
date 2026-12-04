@@ -132,6 +132,25 @@ cd frontend
 npm test                 # Unit tests
 ```
 
+### Load test (a simulated screening night)
+
+`loadtest/event_load_test.py` logs in N attendees with real codes, keeps a
+Socket.io connection open for each, and runs films through select → rating open →
+idle while every "phone" resyncs and votes like the app does. It uses its own
+`LOADTEST …` films, so real results aren't touched. All traffic comes from one IP,
+which is the worst case for the per-IP rate limits.
+
+```bash
+python -m venv loadtest/.venv
+loadtest/.venv/Scripts/pip install -r loadtest/requirements.txt     # Windows (bin/ on Linux/macOS)
+# PowerShell: $env:ICC_ADMIN_CODE="XXXXXX"   bash: export ICC_ADMIN_CODE=XXXXXX
+loadtest/.venv/Scripts/python loadtest/event_load_test.py --api https://api.cineradio.tn --users 300
+# then remove the test films/ratings and reset the codes it used:
+node loadtest/cleanup_load_test.js <CLEANUP_FILMS printed by the test> loadtest/last_run_codes.txt
+```
+
+Don't run it during the event.
+
 ## 📊 Database Schema
 
 **Movie**: id, title, isCurrent  

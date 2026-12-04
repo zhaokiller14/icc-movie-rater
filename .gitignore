@@ -66,3 +66,7 @@ valid_codes.txt
 
 # Database exports (contain access codes)
 backups/
+
+# Load test: local venv and the codes used by the last run
+loadtest/.venv/
+loadtest/last_run_codes.txt

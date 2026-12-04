@@ -1,12 +1,10 @@
 import { Controller, Post, Body, Get, Param, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
+import { CODE_CHECK_LIMIT } from '../auth/rate-limits';
 import { AdminGuard } from '../auth/admin.guard';
 import { UsersService } from './users.service';
 import { UserCode } from './entities/user-code.entity';
 
-// Attendees on mobile data can share one public IP (carrier-grade NAT), so the
-// code-check limits are generous. Guessing a valid code is still hopeless (36^6 ≈ 2 billion).
-const CODE_CHECK_LIMIT = { default: { limit: 200, ttl: 60_000 } };
 
 @Controller('users')
 export class UsersController {
@@ -65,12 +63,6 @@ export class UsersController {
   @Throttle(CODE_CHECK_LIMIT)
   @Get('is-valid/:code')
   async isValidCode(@Param('code') code: string): Promise<{ isValid: boolean }> {
-    try {
-      await this.usersService.validateCode(code);
-    } catch {
-      return { isValid: false };
-    }
-    await this.usersService.claimCode(code).catch(() => undefined);
-    return { isValid: true };
+    return { isValid: await this.usersService.loginWithCode(code) };
   }
 }

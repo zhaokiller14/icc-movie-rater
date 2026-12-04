@@ -54,19 +54,17 @@ async markMovieAsRated(code: string, movieId: number): Promise<void> {
   async getTotalCodes(): Promise<number> {
     return this.userCodeRepo.count();
   }
+// "Used" = has voted at least once; the ratings table is the source of truth
 async getUsedCodesCount(): Promise<number> {
-  const allCodes = await this.userCodeRepo.find();
-  const usedCodes = allCodes.filter(code => 
-    code.ratedMovies && code.ratedMovies.length > 0
-  );
-  return usedCodes.length;
+  const [row] = await this.dataSource.query('SELECT count(DISTINCT "userCode")::int AS n FROM rating');
+  return row?.n ?? 0;
 }
 
 async getUsedCodesList(): Promise<UserCode[]> {
-  const allCodes = await this.userCodeRepo.find();
-  return allCodes.filter(code => 
-    code.ratedMovies && code.ratedMovies.length > 0
-  );
+  return this.userCodeRepo
+    .createQueryBuilder('uc')
+    .where('EXISTS (SELECT 1 FROM rating r WHERE r."userCode" = uc.code)')
+    .getMany();
 }
 
 
@@ -78,19 +76,18 @@ async getUsedCodesList(): Promise<UserCode[]> {
     return this.userCodeRepo.find();
   }
 async getCodeRatedMovies(code: string): Promise<number[]> {
-  const userCode = await this.userCodeRepo.findOne({ where: { code } });
-  if (!userCode) {
+  // One round trip: is the code real, and which films has it rated
+  const [row] = await this.dataSource.query(
+    `SELECT coalesce(array_agg(r."movieId") FILTER (WHERE r."movieId" IS NOT NULL), '{}') AS ids
+       FROM user_code uc LEFT JOIN rating r ON r."userCode" = uc.code
+      WHERE uc.code = $1
+      GROUP BY uc.id`,
+    [code],
+  );
+  if (!row) {
     throw new BadRequestException('Invalid code');
   }
-
-  // Source of truth is the ratings table (ratedMovies can drift under concurrency)
-  const rows = await this.dataSource
-    .getRepository(Rating)
-    .createQueryBuilder('rating')
-    .select('rating.movieId', 'movieId')
-    .where('rating.userCode = :code', { code })
-    .getRawMany();
-  return rows.map(r => parseInt(r.movieId, 10)).filter(id => id > 0);
+  return (row.ids as Array<number | string>).map(id => Number(id)).filter(id => id > 0);
 }
 
 
@@ -124,6 +121,18 @@ async getCodeRatedMovies(code: string): Promise<number[]> {
   // Mark a code as used on its first login; later logins keep the first timestamp
   async claimCode(code: string): Promise<void> {
     await this.userCodeRepo.update({ code, claimedAt: IsNull() }, { claimedAt: new Date() });
+  }
+
+  /** Login: true if the code exists; marks it claimed on first use. One query. */
+  async loginWithCode(code: string): Promise<boolean> {
+    const result = await this.dataSource.query(
+      `UPDATE user_code SET "claimedAt" = coalesce("claimedAt", now())
+        WHERE code = $1 RETURNING id`,
+      [code],
+    );
+    // TypeORM returns [rows, count] for UPDATE ... RETURNING on Postgres
+    const rows = Array.isArray(result?.[0]) ? result[0] : result;
+    return rows.length > 0;
   }
 
   async isClaimed(code: string): Promise<boolean> {

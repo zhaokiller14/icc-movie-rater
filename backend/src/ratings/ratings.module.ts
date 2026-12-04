@@ -1,3 +1,4 @@
+import { MoviesModule } from '../movies/movies.module';
 // ratings.module.ts
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
@@ -8,7 +9,7 @@ import { UsersModule } from 'src/users/users.module';
 import { EventsModule } from '../events/events.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Rating]), UsersModule, EventsModule],
+  imports: [TypeOrmModule.forFeature([Rating]), UsersModule, EventsModule, MoviesModule],
   controllers: [RatingsController],
   providers: [RatingsService],
   exports: [RatingsService],

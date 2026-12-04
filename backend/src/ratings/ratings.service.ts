@@ -6,6 +6,7 @@ import { CreateRatingDto } from './dto/create-rating.dto';
 import { Movie } from '../movies/entities/movie.entity';
 import { EventsGateway } from 'src/events/events.gateway';
 import { UsersService } from 'src/users/users.service';
+import { MoviesService } from '../movies/movies.service';
 
 @Injectable()
 export class RatingsService {
@@ -14,50 +15,67 @@ export class RatingsService {
     private ratingRepo: Repository<Rating>,
     private usersService: UsersService,
     private dataSource: DataSource, // For queries
-    private eventsGateway: EventsGateway
+    private eventsGateway: EventsGateway,
+    private moviesService: MoviesService,
   ) {}
 
-  async create(movieId: number, createRatingDto: CreateRatingDto): Promise<Rating | null> {
-    const movie = await this.dataSource.getRepository(Movie).findOneBy({ id: movieId });
-    if (!movie) {
-      throw new BadRequestException('Movie not found');
-    }
-    if (!movie.isRatingOpen) {
+  async create(movieId: number, createRatingDto: CreateRatingDto): Promise<{ id: number }> {
+    if (!(await this.moviesService.isRatingOpenFor(movieId))) {
       throw new BadRequestException('Rating is closed for this movie');
     }
+    const code = String(createRatingDto.userCode).trim().toUpperCase();
 
-    const existingRating = await this.ratingRepo.findOne({
-      where: {
-        movie: { id: movieId },
-        userCode: createRatingDto.userCode
-      }
-    });
-
-    if (existingRating) {
-      throw new BadRequestException('You have already rated this movie');
+    // One round trip: insert only for a real attendee code; the unique
+    // constraint turns a second vote (or a double tap) into "no row".
+    const rows: { id: number }[] = await this.dataSource.query(
+      `INSERT INTO rating (value, "userCode", "movieId")
+       SELECT $1::numeric, $2::varchar, $3::int
+        WHERE EXISTS (SELECT 1 FROM user_code WHERE code = $2::varchar)
+       ON CONFLICT ON CONSTRAINT "UQ_rating_movie_user" DO NOTHING
+       RETURNING id`,
+      [createRatingDto.value, code, movieId],
+    );
+    if (rows.length === 0) {
+      const known = await this.dataSource.query('SELECT 1 FROM user_code WHERE code = $1', [code]);
+      throw new BadRequestException(
+        known.length ? 'You have already rated this movie' : 'Invalid code',
+      );
     }
-    else {
-      const rating = this.ratingRepo.create({
-        ...createRatingDto,
-        movie,
-      });
-      let savedRating: Rating;
+    this.scheduleStatsBroadcast(movieId);
+    return rows[0];
+  }
+
+  // ---- Live count/average updates --------------------------------------
+  // With hundreds of votes in a few seconds, sending an update per vote to every
+  // phone is wasteful; instead the totals are sent at most every 500 ms.
+  private static readonly BROADCAST_EVERY_MS = 500;
+  private pendingBroadcast = new Map<number, NodeJS.Timeout>();
+  private countCache = new Map<number, { count: number; at: number }>();
+  private countLoading = new Map<number, Promise<{ count: number; average: number }>>();
+
+  private scheduleStatsBroadcast(movieId: number): void {
+    if (this.pendingBroadcast.has(movieId)) return;
+    const timer = setTimeout(async () => {
+      this.pendingBroadcast.delete(movieId);
       try {
-        savedRating = await this.ratingRepo.save(rating);
-      } catch (err) {
-        // Concurrent duplicate (e.g. double tap) caught by the unique constraint
-        if (err?.code === '23505') {
-          throw new BadRequestException('You have already rated this movie');
-        }
-        throw err;
+        const { count, average } = await this.getStats(movieId);
+        this.eventsGateway.broadcastRatingUpdate(movieId, average);
+        this.eventsGateway.broadcastRatingCountUpdate(movieId, count);
+      } catch {
+        // next vote schedules another broadcast; counts are also fetched on resync
       }
-      // Broadcast the rating update event
-      const average = await this.getAverage(movieId);
-      this.eventsGateway.broadcastRatingUpdate(movieId, average);
-      const ratingCount = await this.getNumberOfRatingsForMovie(movieId);
-      this.eventsGateway.broadcastRatingCountUpdate(movieId, ratingCount);
-      return savedRating;
-    }
+    }, RatingsService.BROADCAST_EVERY_MS);
+    this.pendingBroadcast.set(movieId, timer);
+  }
+
+  private async getStats(movieId: number): Promise<{ count: number; average: number }> {
+    const [row] = await this.dataSource.query(
+      'SELECT count(*)::int AS count, avg(value) AS average FROM rating WHERE "movieId" = $1',
+      [movieId],
+    );
+    const count = row?.count ?? 0;
+    this.countCache.set(movieId, { count, at: Date.now() });
+    return { count, average: parseFloat(row?.average) || 0 };
   }
 
   async getAverage(movieId: number): Promise<number> {
@@ -120,10 +138,21 @@ async getMoviesWithRatingCounts(): Promise<{ movieId: number; ratingCount: numbe
 
 async clearAllRatings(): Promise<void> {
   await this.ratingRepo.clear();
+  this.countCache.clear();
   await this.usersService.clearRatedMovies();
 }
 
+// Every phone asks for the count when rating opens; a 1 s old answer is fine
+// (live updates follow over the socket)
 async getNumberOfRatingsForMovie(movieId: number): Promise<number> {
-  return this.ratingRepo.count({ where: { movie: { id: movieId } } });
+  const cached = this.countCache.get(movieId);
+  if (cached && Date.now() - cached.at < 1000) return cached.count;
+  // Requests arriving together share one query
+  let loading = this.countLoading.get(movieId);
+  if (!loading) {
+    loading = this.getStats(movieId).finally(() => this.countLoading.delete(movieId));
+    this.countLoading.set(movieId, loading);
+  }
+  return (await loading).count;
 }
 }

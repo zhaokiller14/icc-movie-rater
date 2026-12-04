@@ -11,6 +11,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { EventsModule } from './events/events.module';
 import { IpThrottlerGuard } from './auth/ip-throttler.guard';
+import { DEFAULT_LIMIT } from './auth/rate-limits';
 
 @Module({
   imports: [
@@ -25,9 +26,8 @@ import { IpThrottlerGuard } from './auth/ip-throttler.guard';
       // Logging every query slows things down under load; set DB_LOGGING=true to debug
       logging: process.env.DB_LOGGING === 'true' ? true : ['error', 'warn'],
     }),
-    // Default: 1000 requests/min per client IP, because many attendees can share one
-    // mobile-carrier IP. Code checks and votes have their own 200/min limits.
-    ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 1000 }]),
+    // Per-IP limits sized for many attendees behind one carrier IP (auth/rate-limits.ts)
+    ThrottlerModule.forRoot([{ name: 'default', ...DEFAULT_LIMIT }]),
     EventsModule,
     MoviesModule,
     RatingsModule,

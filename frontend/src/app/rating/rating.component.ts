@@ -93,7 +93,9 @@ export class RatingComponent implements OnInit, OnDestroy {
       ),
     }).pipe(
       switchMap(({ isActive, movie }) => {
-        if (!movie) return of<SyncState>({ isActive, movie, hasRated: false });
+        // Vote status only matters while rating is open; skipping it otherwise
+        // halves the requests every phone sends after each admin action
+        if (!movie || !isActive) return of<SyncState>({ isActive, movie, hasRated: false });
         return this.apiService.userHasRated(this.userCode(), movie.id).pipe(
           // Backend rejects duplicates anyway, so on error let them try
           catchError(() => of(false)),
@@ -115,7 +117,6 @@ export class RatingComponent implements OnInit, OnDestroy {
     }
 
     this.posterUrl.set('/posters/' + movie.id + '.jpg');
-    this.loadRatingCount(movie.id);
 
     this.hasAlreadyRated.set(hasRated);
     this.hasSubmitted.set(hasRated);
@@ -125,6 +126,7 @@ export class RatingComponent implements OnInit, OnDestroy {
     if (!isActive) {
       this.currentView.set('idle');
     } else {
+      this.loadRatingCount(movie.id);
       this.currentView.set(hasRated ? 'submitted' : 'rating');
     }
   }
