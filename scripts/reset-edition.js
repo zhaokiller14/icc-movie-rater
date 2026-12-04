@@ -4,7 +4,7 @@
 //   node scripts/reset-edition.js scripts/films-icc8.json            (dry run: shows what it would do)
 //   node scripts/reset-edition.js scripts/films-icc8.json --confirm  (does it)
 //
-// Options: --codes 999 (attendee codes, default 999) --out backups/icc-8th-edition
+// Options: --codes 2000 (attendee codes, default 2000) --out backups/icc-8th-edition
 // Films get ids 1..N in list order, so posters go in frontend/public/posters/<id>.jpg.
 // The new codes are written to <out>/codes.csv and the admin code to
 // <out>/ADMIN_CODE.txt (backups/ is gitignored). Uses DATABASE_URL from backend/.env.
@@ -27,7 +27,7 @@ function arg(name, fallback) {
   const filmsFile = process.argv[2];
   if (!filmsFile || filmsFile.startsWith('--')) throw new Error('Usage: node scripts/reset-edition.js <films.json> [--confirm]');
   const films = JSON.parse(fs.readFileSync(filmsFile, 'utf8')).map(t => String(t).trim()).filter(Boolean);
-  const codeCount = parseInt(arg('--codes', '999'), 10);
+  const codeCount = parseInt(arg('--codes', '2000'), 10);
   const outDir = path.resolve(arg('--out', path.join(__dirname, '../backups/icc-8th-edition')));
   const confirm = process.argv.includes('--confirm');
 
