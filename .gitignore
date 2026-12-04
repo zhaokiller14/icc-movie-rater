@@ -70,3 +70,6 @@ backups/
 # Load test: local venv and the codes used by the last run
 loadtest/.venv/
 loadtest/last_run_codes.txt
+
+# Original poster files (large); the app uses the compressed frontend/public/posters/<id>.jpg
+frontend/public/posters_icc8/
