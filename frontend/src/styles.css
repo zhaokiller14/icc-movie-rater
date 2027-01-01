@@ -14,19 +14,24 @@ All colors MUST be HSL.
     --card-foreground: 0 0% 98%;
     --popover: 0 0% 10%;
     --popover-foreground: 0 0% 98%;
-    --primary: 0 84% 55%;
+    /* ICC 8th edition — logo colours */
+    --primary: 353 84% 52%;            /* logo red  #EC1E35: actions */
     --primary-foreground: 0 0% 98%;
+    --gold: 56 92% 50%;                /* logo yellow #F6E80B: ratings, scores, badges */
+    --gold-foreground: 56 100% 12%;
+    --azure: 213 52% 47%;              /* logo blue #3A72B9: live info (dots, shapes) */
+    --azure-light: 214 52% 68%;        /* readable blue for text on dark */
     --secondary: 0 0% 15%;
     --secondary-foreground: 0 0% 98%;
     --muted: 0 0% 20%;
     --muted-foreground: 0 0% 65%;
-    --accent: 0 84% 55%;
+    --accent: 353 84% 52%;
     --accent-foreground: 0 0% 98%;
-    --destructive: 0 84% 55%;
+    --destructive: 353 84% 52%;
     --destructive-foreground: 0 0% 98%;
     --border: 0 0% 20%;
     --input: 0 0% 20%;
-    --ring: 0 84% 55%;
+    --ring: 353 84% 52%;
     --radius: 0.75rem;
   }
 }

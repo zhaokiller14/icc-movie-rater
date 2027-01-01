@@ -3,12 +3,12 @@ import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
 import { MoviesModule } from 'src/movies/movies.module';
 import { RatingsModule } from 'src/ratings/ratings.module';
-import { EventsGateway } from 'src/events/events.gateway';
+import { EventsModule } from '../events/events.module';
 
 @Module({
   controllers: [AdminController],
-  providers: [AdminService, EventsGateway],
-  imports : [MoviesModule,RatingsModule],
+  providers: [AdminService],
+  imports: [MoviesModule, RatingsModule, EventsModule],
   exports: [AdminService],
 
 })

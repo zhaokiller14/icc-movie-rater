@@ -54,3 +54,22 @@ pids
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+.pdf
+.txt
+# Local tooling / scripts
+__pycache__/
+*.pyc
+locust_load_test.py
+hex_codes_doc.py
+valid_codes.txt
+
+# Database exports (contain access codes)
+backups/
+
+# Load test: local venv and the codes used by the last run
+loadtest/.venv/
+loadtest/last_run_codes.txt
+
+# Original poster files (large); the app uses the compressed frontend/public/posters/<id>.jpg
+frontend/public/posters_icc8/

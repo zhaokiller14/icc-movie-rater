@@ -1,4 +1,4 @@
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
@@ -7,8 +7,11 @@ import { MoviesModule } from './movies/movies.module';
 import { RatingsModule } from './ratings/ratings.module';
 import { UsersModule } from './users/users.module';
 import { AdminModule } from './admin/admin.module';
-import { EventsGateway } from './events/events.gateway';
-import * as cors from 'cors';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { EventsModule } from './events/events.module';
+import { IpThrottlerGuard } from './auth/ip-throttler.guard';
+import { DEFAULT_LIMIT } from './auth/rate-limits';
 
 @Module({
   imports: [
@@ -20,20 +23,19 @@ import * as cors from 'cors';
       url : process.env.DATABASE_URL,
       entities: [__dirname + '/**/*.entity{.ts,.js}'],
       synchronize: true,
-      logging: true,
+      // Logging every query slows things down under load; set DB_LOGGING=true to debug
+      logging: process.env.DB_LOGGING === 'true' ? true : ['error', 'warn'],
     }),
+    // Per-IP limits sized for many attendees behind one carrier IP (auth/rate-limits.ts)
+    ThrottlerModule.forRoot([{ name: 'default', ...DEFAULT_LIMIT }]),
+    EventsModule,
     MoviesModule,
     RatingsModule,
     UsersModule,
     AdminModule,
   ],
   controllers: [AppController],
-  providers: [AppService, EventsGateway],
+  providers: [AppService, { provide: APP_GUARD, useClass: IpThrottlerGuard }],
 })
-export class AppModule implements NestModule {
-  configure(consumer: MiddlewareConsumer) {
-    consumer
-      .apply(cors())
-      .forRoutes('*');  // Apply to all routes
-  }
-}
+// CORS is configured once in main.ts, driven by FRONTEND_URL
+export class AppModule {}

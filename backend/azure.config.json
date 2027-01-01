@@ -1,5 +1,0 @@
-{
-  "runtime": "node",
-  "version": "18",
-  "startCommand": "npm start"
-}

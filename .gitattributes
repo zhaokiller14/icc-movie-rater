@@ -1,0 +1,3 @@
+# Deploy scripts/configs run on Linux: always LF
+*.sh   text eol=lf
+*.conf text eol=lf

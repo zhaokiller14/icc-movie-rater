@@ -1,7 +1,9 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToOne } from 'typeorm';
+import { Entity, PrimaryGeneratedColumn, Column, ManyToOne, Unique } from 'typeorm';
 import { Movie } from '../../movies/entities/movie.entity';
 
+// DB-level guarantee: one rating per code per movie, even under concurrent requests
 @Entity()
+@Unique('UQ_rating_movie_user', ['movie', 'userCode'])
 export class Rating {
   @PrimaryGeneratedColumn()
   id: number;

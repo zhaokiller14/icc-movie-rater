@@ -18,6 +18,13 @@ export interface MovieWithAverage extends Movie {
   ratingCount?: number;
 }
 
+export interface KioskStats {
+  total: number;
+  issued: number;
+  claimed: number;
+  remaining: number;
+}
+
 export interface AverageResponse {
   movieId: number;
   average: number;
@@ -65,8 +72,19 @@ export class ApiService {
     return this.http.get<{ isValid: boolean }>(`${this.baseUrl}/users/is-valid/${code}`);
   }
 
+  // ---- Entrance kiosk (admin only) ----
+  kioskNext(): Observable<{ code: string | null }> {
+    return this.http.post<{ code: string | null }>(`${this.baseUrl}/users/kiosk/next`, {});
+  }
+  kioskStatus(code: string): Observable<{ claimed: boolean }> {
+    return this.http.get<{ claimed: boolean }>(`${this.baseUrl}/users/kiosk/status/${code}`);
+  }
+  kioskStats(): Observable<KioskStats> {
+    return this.http.get<KioskStats>(`${this.baseUrl}/users/kiosk/stats`);
+  }
+
   isRatingSessionActive() : Observable< {isActive : boolean}> {
-    return this.http.get<{ isActive:boolean}>(`${this.baseUrl}/admin/is-active/`);
+    return this.http.get<{ isActive:boolean}>(`${this.baseUrl}/admin/is-active`);
   }
 userHasRated(code: string, movieId: number): Observable<boolean> {
   return this.http
